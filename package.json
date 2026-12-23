@@ -1,0 +1,12 @@
+{
+  "name": "poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "repro": "node repro.mjs"
+  },
+  "dependencies": {
+    "debug": "4.4.3",
+    "snyk-gradle-plugin": "7.1.13"
+  }
+}

@@ -1,0 +1,45 @@
+# snyk-gradle-plugin skips the dependencies of a module that has no jar
+
+Some modules publish no jar and only point to the module that has it. `snyk-gradle-plugin` skips such a module **and everything below it**, so real runtime jars are never scanned.
+
+![The jars Gradle resolves for okhttp, and what snyk-gradle-plugin reports](docs/dependency-graph.png)
+
+## Run it
+
+You need Node.js 22 or later and Java 17 or later. You do not need a Snyk account.
+
+```sh
+npm ci
+npm run repro
+```
+
+```text
+Gradle 9.9.4, snyk-gradle-plugin 7.1.13
+
+okhttp: Snyk reports 0 of 4 jars
+  MISSING   com.squareup.okhttp3:okhttp-jvm:5.3.2
+  MISSING   com.squareup.okio:okio-jvm:3.16.4
+  MISSING   org.jetbrains.kotlin:kotlin-stdlib:2.2.21
+  MISSING   org.jetbrains:annotations:13.0
+
+mysql: Snyk reports 0 of 2 jars
+  MISSING   com.google.protobuf:protobuf-java:3.21.9
+  MISSING   com.mysql:mysql-connector-j:8.0.33
+```
+
+The second case hides a jar with a High advisory, [CVE-2023-22102](https://github.com/advisories/GHSA-m6vm-37g8-gqvh).
+
+## Cases
+
+Each case is a project with one dependency.
+
+| Case | Module without a jar | Points to | Gradle versions affected |
+| :--- | :--- | :--- | :--- |
+| [Kotlin Multiplatform](okhttp/build.gradle) | `com.squareup.okhttp3:okhttp:5.3.2` | `okhttp-jvm` | 6 and later |
+| [Relocated](mysql/build.gradle) | `mysql:mysql-connector-java:8.0.33` | `com.mysql:mysql-connector-j` | All tested, from 4.10 |
+
+Gradle 4 and 5 resolve `okhttp` to a jar, so that case passes there. The [Proof workflow](../../actions/workflows/proof.yml) runs both on Gradle 4.10 to 9.9.4.
+
+[repro.mjs](repro.mjs) compares Gradle's runtime classpath with the graph from the plugin's own `inspect()`.
+
+The diagram source is [docs/dependency-graph.drawio](docs/dependency-graph.drawio).

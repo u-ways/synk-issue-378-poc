@@ -1,0 +1,4 @@
+// Relocated: mysql-connector-java has no jar and points to com.mysql:mysql-connector-j
+dependencies {
+    implementation 'mysql:mysql-connector-java:8.0.33'
+}

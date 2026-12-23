@@ -1,0 +1,16 @@
+subprojects {
+    apply plugin: 'java'
+
+    repositories {
+        mavenCentral()
+    }
+
+    // Prints every jar Gradle puts on the runtime classpath
+    tasks.register('runtimeJars') {
+        doLast {
+            configurations.runtimeClasspath.incoming.artifacts.artifacts.each {
+                println "JAR ${it.id.componentIdentifier.displayName}"
+            }
+        }
+    }
+}

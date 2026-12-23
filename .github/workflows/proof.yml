@@ -1,0 +1,50 @@
+name: Proof
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  gradle:
+    name: Gradle ${{ matrix.gradle }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The versions snyk-gradle-plugin tests on Linux, and the newest Gradle
+        include:
+          - { gradle: '4.10', java: 8 }
+          - { gradle: '5.5', java: 8 }
+          - { gradle: '6.2.1', java: 8 }
+          - { gradle: '7.3', java: 17 }
+          - { gradle: '8.4', java: 17 }
+          - { gradle: '9.0.0', java: 17 }
+          - { gradle: '9.2.0', java: 17 }
+          - { gradle: '9.9.4', java: 17 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - run: npm ci
+      - name: Select Gradle ${{ matrix.gradle }}
+        env:
+          GRADLE: ${{ matrix.gradle }}
+        run: sed -i "s/gradle-[0-9.]*-bin/gradle-$GRADLE-bin/" gradle/wrapper/gradle-wrapper.properties
+
+      - name: Published plugin misses jars
+        run: |
+          if npm run --silent repro; then
+            echo "::error::Every jar was reported, so the bug did not reproduce"
+            exit 1
+          fi
