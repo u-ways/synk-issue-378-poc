@@ -2,7 +2,7 @@
 
 Some modules publish no jar and only point to the module that has it. `snyk-gradle-plugin` skips such a module **and everything below it**, so real runtime jars are never scanned.
 
-![The jars Gradle resolves for okhttp, and what snyk-gradle-plugin reports](docs/dependency-graph.png)
+![Gradle resolves six jars, one with a High advisory. snyk-gradle-plugin reports none of them](docs/dependency-graph.png)
 
 ## Run it
 
