@@ -58,3 +58,8 @@ jobs:
           npm run --silent repro || code=$?
           # 2 means jars are missing. Anything else is a pass or a crash
           test "$code" -eq 2
+
+      - name: Fixed plugin reports every jar
+        run: |
+          npm run --silent apply-fix
+          npm run --silent repro

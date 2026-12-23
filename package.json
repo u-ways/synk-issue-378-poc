@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "repro": "node repro.mjs"
+    "repro": "node repro.mjs",
+    "apply-fix": "curl -fsSL -o node_modules/snyk-gradle-plugin/lib/init.gradle https://raw.githubusercontent.com/u-ways/snyk-gradle-plugin/a96646a5c0b09bdeb64523bec963d8244d618758/lib/init.gradle"
   },
   "dependencies": {
     "debug": "4.4.3",
