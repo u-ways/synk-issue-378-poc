@@ -1,6 +1,6 @@
 # snyk-gradle-plugin skips the dependencies of a module that has no jar
 
-Some modules publish no jar and only point to the module that has it. `snyk-gradle-plugin` skips such a module **and everything below it**, so real runtime jars are never scanned. Reported in [snyk-gradle-plugin#378](https://github.com/snyk/snyk-gradle-plugin/issues/378).
+Some modules publish no jar and only point to the module that has it. `snyk-gradle-plugin` skips such a module **and everything below it**, so real runtime jars are never scanned. Reported in [snyk-gradle-plugin#378](https://github.com/snyk/snyk-gradle-plugin/issues/378), with a fix in [#379](https://github.com/snyk/snyk-gradle-plugin/pull/379).
 
 ![Gradle resolves six jars, one with a High advisory. snyk-gradle-plugin reports none of them](docs/dependency-graph.png)
 
