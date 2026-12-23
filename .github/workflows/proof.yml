@@ -14,6 +14,7 @@ jobs:
       contents: read
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         # The versions snyk-gradle-plugin tests on Linux, and the newest Gradle
         include:
@@ -42,9 +43,18 @@ jobs:
           GRADLE: ${{ matrix.gradle }}
         run: sed -i "s/gradle-[0-9.]*-bin/gradle-$GRADLE-bin/" gradle/wrapper/gradle-wrapper.properties
 
+      # Maven Central can answer 429 to shared runners
+      - name: Download the dependencies
+        run: |
+          for wait in 20 40 60 0; do
+            ./gradlew -q runtimeJars && exit 0
+            sleep "$wait"
+          done
+          exit 1
+
       - name: Published plugin misses jars
         run: |
-          if npm run --silent repro; then
-            echo "::error::Every jar was reported, so the bug did not reproduce"
-            exit 1
-          fi
+          code=0
+          npm run --silent repro || code=$?
+          # 2 means jars are missing. Anything else is a pass or a crash
+          test "$code" -eq 2

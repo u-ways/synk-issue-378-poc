@@ -1,4 +1,5 @@
 // Compares the jars Gradle resolves with the packages snyk-gradle-plugin reports.
+// Exits with 0 when every jar is reported, and with 2 when any is missing.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { inspect } from 'snyk-gradle-plugin';
@@ -9,7 +10,7 @@ const gradle = (...args) =>
 
 const pkg = `${root}/node_modules/snyk-gradle-plugin/package.json`;
 const plugin = JSON.parse(readFileSync(pkg)).version;
-const [, version] = gradle('--version').match(/Gradle (\S+)/);
+const [, version] = gradle('--version').match(/^Gradle ([\d.]+)/m);
 console.log(`Gradle ${version}, snyk-gradle-plugin ${plugin}`);
 
 let missing = 0;
@@ -37,4 +38,4 @@ for (const subProject of ['okhttp', 'mysql']) {
     console.log(`  ${lost.includes(jar) ? 'MISSING ' : 'reported'}  ${jar}`);
   }
 }
-process.exitCode = missing ? 1 : 0;
+process.exitCode = missing ? 2 : 0;
